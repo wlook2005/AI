@@ -24,4 +24,5 @@ def get_dialogue_label():
     print(f"推理结果：{label}")
     return jsonify({'symptom': label})
 
-app.run(host='0.0.0.0', port=5001)
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5001)
