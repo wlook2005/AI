@@ -4,11 +4,17 @@ from langchain_core.prompts import HumanMessagePromptTemplate
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 import json
+import os
 
 # 在地址后面加上版本号 /v1
-base_url = "http://0.0.0.0:6006/v1"
-api_key = "abc123"
-model = "Qwen2.5-0.5B-Instruct"
+base_url = os.environ.get("VLLM_BASE_URL", "http://127.0.0.1:6006/v1")
+api_key = os.environ.get("VLLM_API_KEY")
+if not api_key:
+    raise RuntimeError(
+        "VLLM_API_KEY environment variable is not set. "
+        "Export it before starting the service, e.g. `export VLLM_API_KEY=...`."
+    )
+model = os.environ.get("VLLM_MODEL", "Qwen2.5-0.5B-Instruct")
 
 # 配置模型连接
 model = ChatOpenAI(base_url=base_url,
@@ -27,7 +33,7 @@ def predict_by_Langchain(user_input="",model=model):
             --host 0.0.0.0 \
             --port 6006 \
             --model Qwen2.5-0.5B-Instruct \
-            --api-key abc123 \
+            --api-key "$VLLM_API_KEY" \
             --enable-auto-tool-choice \
             --tool-call-parser hermes
         请求驱动云的模型进行推理得到医患对话，从对话中获取患者症状
